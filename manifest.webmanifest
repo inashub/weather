@@ -1,0 +1,40 @@
+{
+  "name": "طقس القاهرة والجيزة اليومي",
+  "short_name": "طقس القاهرة",
+  "description": "تطبيق شخصي لمتابعة الطقس اليومي في القاهرة والجيزة، مصر.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f2eb",
+  "theme_color": "#1c4e80",
+  "categories": ["weather", "utilities"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "طقس القاهرة",
+      "short_name": "القاهرة",
+      "url": "./index.html?city=cairo"
+    },
+    {
+      "name": "طقس الجيزة",
+      "short_name": "الجيزة",
+      "url": "./index.html?city=giza"
+    }
+  ]
+}

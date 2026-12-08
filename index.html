@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>طقس القاهرة والجيزة اليومي</title>
+  <meta name="description" content="تطبيق شخصي لمتابعة الطقس اليومي في القاهرة والجيزة، مصر — الحالة الحالية، توقعات الساعات القادمة، وتوقعات 7 أيام." />
+  <meta name="theme-color" content="#1c4e80" id="theme-color-meta" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="طقس القاهرة" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand-block">
+        <h1 class="app-title">القاهرة والجيزة</h1>
+        <p class="cairo-clock" id="cairo-clock">جاري تحميل توقيت القاهرة…</p>
+      </div>
+      <div class="top-actions">
+        <button id="unit-toggle" class="icon-pill" type="button" aria-label="تبديل وحدة الحرارة">°م</button>
+        <button id="refresh-btn" class="icon-btn" type="button" aria-label="تحديث الطقس">
+          <svg class="refresh-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <polyline points="21 3 21 9 15 9" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- City Switcher -->
+    <nav class="city-tabs" role="tablist" aria-label="اختر المدينة">
+      <button id="tab-cairo" class="city-tab active" role="tab" aria-selected="true" data-view="cairo" type="button">
+        <span>القاهرة</span>
+        <span class="tab-temp" id="tab-temp-cairo">--°</span>
+      </button>
+      <button id="tab-giza" class="city-tab" role="tab" aria-selected="false" data-view="giza" type="button">
+        <span>الجيزة</span>
+        <span class="tab-temp" id="tab-temp-giza">--°</span>
+      </button>
+      <button id="tab-compare" class="city-tab" role="tab" aria-selected="false" data-view="compare" type="button">
+        <span>مقارنة</span>
+      </button>
+    </nav>
+
+    <!-- Status / Offline Banner -->
+    <div id="status-banner" class="status-banner hidden" role="status" aria-live="polite"></div>
+
+    <!-- Single-City Main View -->
+    <main id="single-city-view" class="main-content">
+      <!-- Atmospheric Hero Card -->
+      <section id="hero-card" class="hero-card sky-day" aria-label="حالة الطقس الحالية">
+        <div class="hero-top">
+          <div>
+            <p class="hero-location" id="hero-location">القاهرة، مصر</p>
+            <p class="hero-coords" id="hero-coords">وسط البلد · 30.04° شمال، 31.24° شرق</p>
+          </div>
+          <div class="hero-icon-wrap" id="hero-icon" aria-hidden="true"></div>
+        </div>
+
+        <div class="hero-temp-row">
+          <span class="hero-temp" id="hero-temp" dir="ltr">--°</span>
+          <div class="hero-summary">
+            <p class="hero-condition" id="hero-condition">جاري التحميل…</p>
+            <p class="hero-range" id="hero-range">العظمى: --° · الصغرى: --° · المحسوسة: --°</p>
+          </div>
+        </div>
+
+        <div class="daily-tip" id="daily-tip">
+          <span class="tip-label">نصيحة اليوم</span>
+          <span class="tip-text" id="daily-tip-text">جاري فحص حالة الطقس في القاهرة والجيزة…</span>
+        </div>
+      </section>
+
+      <!-- Hourly Forecast -->
+      <section class="panel" aria-labelledby="hourly-heading">
+        <div class="panel-header">
+          <h2 id="hourly-heading" class="panel-title">توقعات الساعات القادمة</h2>
+          <span class="panel-meta">خلال 24 ساعة</span>
+        </div>
+        <div id="hourly-strip" class="hourly-strip" role="list"></div>
+      </section>
+
+      <!-- Conditions Grid -->
+      <section class="metrics-grid" aria-label="تفاصيل الطقس الحالية">
+        <article class="metric-card">
+          <span class="metric-label">الرطوبة</span>
+          <strong class="metric-value" id="metric-humidity">--%</strong>
+          <span class="metric-sub" id="metric-dew">جاري القياس</span>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">الرياح</span>
+          <strong class="metric-value" id="metric-wind">-- كم/س</strong>
+          <span class="metric-sub" id="metric-wind-dir">--</span>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">الأشعة فوق البنفسجية</span>
+          <strong class="metric-value" id="metric-uv">--</strong>
+          <span class="metric-sub" id="metric-uv-label">--</span>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">فرصة الأمطار</span>
+          <strong class="metric-value" id="metric-rain">--%</strong>
+          <span class="metric-sub" id="metric-rain-sub">ذروة اليوم</span>
+        </article>
+      </section>
+
+      <!-- Daylight & Sun Card -->
+      <section class="panel sun-panel" aria-labelledby="sun-heading">
+        <div class="panel-header">
+          <h2 id="sun-heading" class="panel-title">ساعات النهار</h2>
+          <span class="panel-meta" id="daylight-duration">-- س -- د</span>
+        </div>
+        <div class="sun-track-wrap">
+          <div class="sun-bar">
+            <div class="sun-bar-fill" id="sun-bar-fill"></div>
+            <div class="sun-dot" id="sun-dot"></div>
+          </div>
+          <div class="sun-times">
+            <div>
+              <span class="sun-label">الشروق</span>
+              <strong class="sun-time" id="sunrise-time">--:--</strong>
+            </div>
+            <div class="sun-end">
+              <span class="sun-label">الغروب</span>
+              <strong class="sun-time" id="sunset-time">--:--</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7-Day Daily Forecast -->
+      <section class="panel" aria-labelledby="daily-heading">
+        <div class="panel-header">
+          <h2 id="daily-heading" class="panel-title">توقعات 7 أيام</h2>
+          <span class="panel-meta">بتوقيت القاهرة</span>
+        </div>
+        <div id="daily-list" class="daily-list" role="list"></div>
+      </section>
+    </main>
+
+    <!-- Compare View -->
+    <main id="compare-view" class="main-content hidden" aria-label="مقارنة القاهرة والجيزة">
+      <section class="compare-grid" id="compare-cards"></section>
+      <section class="panel" aria-labelledby="compare-week-heading">
+        <div class="panel-header">
+          <h2 id="compare-week-heading" class="panel-title">مقارنة الأسبوع (العظمى / الصغرى)</h2>
+          <span class="panel-meta">القاهرة مقابل الجيزة</span>
+        </div>
+        <div id="compare-table" class="compare-table"></div>
+      </section>
+    </main>
+
+    <!-- Footer & Install Prompt -->
+    <footer class="app-footer">
+      <button id="install-btn" class="install-btn hidden" type="button">تثبيت التطبيق على الشاشة الرئيسية</button>
+      <p class="footer-meta" id="last-updated">بيانات الطقس من Open-Meteo</p>
+    </footer>
+  </div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
